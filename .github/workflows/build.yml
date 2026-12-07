@@ -18,6 +18,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Préparer les modèles IA et emap.bin
         run: |
           mkdir -p app/src/main/assets
@@ -28,9 +31,7 @@ jobs:
           python3 -c "import onnx, numpy as np; from onnx import numpy_helper; m = onnx.load('app/src/main/assets/inswapper_128.onnx'); [numpy_helper.to_array(t).astype(np.float32).tofile('app/src/main/assets/emap.bin') for t in m.graph.initializer if t.name == 'emap']"
 
       - name: Compiler l'APK
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: Publier l'APK téléchargeable
         uses: actions/upload-artifact@v4
